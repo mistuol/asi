@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变位列车 · 模块01第6讲</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#1b2a4a,#274b73 60%,#3a6ea5);min-height:100vh;color:#fff;display:flex;justify-content:center;padding:16px}
+  .wrap{width:100%;max-width:560px}
+  h1{font-size:26px;text-align:center;margin:10px 0 4px}
+  .sub{text-align:center;opacity:.85;font-size:14px;margin-bottom:14px}
+  .bar{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px}
+  .track{height:10px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;margin-bottom:16px}
+  .fill{height:100%;background:#ffd166;width:0;transition:width .4s}
+  .card{background:#fff;color:#1b2a4a;border-radius:18px;padding:22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .station{font-size:13px;color:#5b7290;margin-bottom:6px}
+  .sentence{font-size:26px;font-weight:700;line-height:1.5;margin-bottom:6px}
+  .blank{color:#e07a1f;border-bottom:3px dashed #e07a1f;padding:0 10px}
+  .hint{font-size:15px;color:#5b7290;margin-bottom:16px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
+  .opt{background:#eef3fa;color:#1b2a4a;font-size:20px;font-weight:600;padding:14px 8px;transition:transform .1s,background .2s}
+  .opt:hover{background:#dbe7f7}
+  .opt:active{transform:scale(.97)}
+  .opt.right{background:#2e9e5b;color:#fff}
+  .opt.wrong{background:#d64545;color:#fff}
+  .opt:disabled{cursor:default;opacity:.95}
+  .feedback{min-height:64px;margin-top:14px;font-size:15px;line-height:1.6}
+  .feedback .ok{color:#2e9e5b;font-weight:700}
+  .feedback .no{color:#d64545;font-weight:700}
+  .row{display:flex;gap:10px;margin-top:6px}
+  .main{flex:1;background:#ffd166;color:#1b2a4a;font-size:17px;font-weight:700;padding:13px}
+  .ghost{background:rgba(255,255,255,.18);color:#fff;font-size:15px;padding:13px 16px}
+  .hidden{display:none}
+  .big{font-size:44px;text-align:center;margin:8px 0}
+  .center{text-align:center}
+  .review{text-align:left;font-size:15px;line-height:1.9;margin:12px 0}
+  .review b{color:#e07a1f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚂 变位列车</h1>
+  <div class="sub">模块01 · 第6讲 人称代词和动词现在时变位</div>
+  <div class="bar"><span id="prog">第 1 / 24 站</span><span id="score">⭐ 0</span><span id="streak"></span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+
+  <div class="card" id="game">
+    <div class="station" id="station"></div>
+    <div class="sentence" id="sentence"></div>
+    <div class="hint" id="hint"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="row">
+      <button class="main hidden" id="next">下一站 →</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="end">
+    <div class="big" id="endEmoji">🏁</div>
+    <div class="center" style="font-size:22px;font-weight:700" id="endTitle"></div>
+    <div class="center" style="margin-top:6px;color:#5b7290" id="endText"></div>
+    <div class="review" id="review"></div>
+    <div class="row"><button class="main" id="again">再开一趟 🚂</button></div>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+    <button class="ghost" id="soundBtn">🔊 发音：开</button>
+    <button class="ghost" id="restartBtn">↺ 重开</button>
+  </div>
+  <div class="sub" style="margin-top:12px">规则动词词尾：ich -e · du -st · er/sie/es -t · wir 原形 · ihr -t · sie/Sie 原形</div>
+</div>
+
+<script>
+// 本讲 17 个动词：[原形, 中文, [ich,du,er, wir,ihr,sie], 规则说明, 例句后半]
+var VERBS=[
+ ["wohnen","居住",["wohne","wohnst","wohnt","wohnen","wohnt","wohnen"],"规则变位：词干 wohn- + 词尾。","in Shanghai."],
+ ["kommen","来",["komme","kommst","kommt","kommen","kommt","kommen"],"规则变位：词干 komm- + 词尾。","aus China."],
+ ["fragen","问",["frage","fragst","fragt","fragen","fragt","fragen"],"规则变位：词干 frag- + 词尾。","den Lehrer."],
+ ["lernen","学习",["lerne","lernst","lernt","lernen","lernt","lernen"],"规则变位：词干 lern- + 词尾。","Deutsch."],
+ ["spielen","玩",["spiele","spielst","spielt","spielen","spielt","spielen"],"规则变位：词干 spiel- + 词尾。","Fußball."],
+ ["arbeiten","工作",["arbeite","arbeitest","arbeitet","arbeiten","arbeitet","arbeiten"],"词干以 t 结尾，du/er/ihr 前先加 e：arbeit-e-st。","hier."],
+ ["heißen","叫……名字",["heiße","heißt","heißt","heißen","heißt","heißen"],"词干以 ß 结尾，du 只加 t，不加 st。","Müller."],
+ ["feiern","庆祝",["feiere","feierst","feiert","feiern","feiert","feiern"],"以 -ern 结尾，去掉 n 得词干 feier-。","heute."],
+ ["sammeln","收集",["sammle","sammelst","sammelt","sammeln","sammelt","sammeln"],"以 -eln 结尾，去掉 n 得词干 sammel-，ich 是 sammle。","Briefmarken."],
+ ["fahren","开车/乘车",["fahre","fährst","fährt","fahren","fahrt","fahren"],"不规则：du/er 时 a 变 ä，词尾照常。","nach Berlin."],
+ ["schlafen","睡觉",["schlafe","schläfst","schläft","schlafen","schlaft","schlafen"],"不规则：du/er 时 a 变 ä。","jetzt."],
+ ["sprechen","讲，说",["spreche","sprichst","spricht","sprechen","sprecht","sprechen"],"不规则：du/er 时 e 变 i。","Deutsch."],
+ ["nehmen","拿",["nehme","nimmst","nimmt","nehmen","nehmt","nehmen"],"不规则：e 变 i，du/er 还双写 m。","das Buch."],
+ ["essen","吃",["esse","isst","isst","essen","esst","essen"],"不规则：du/er 时 e 变 i；词干以 ss 结尾 du 只加 t。","hier."],
+ ["lesen","阅读",["lese","liest","liest","lesen","lest","lesen"],"不规则：du/er 时 e 变 ie。","ein Buch."],
+ ["sein","是",["bin","bist","ist","sind","seid","sind"],"sein 完全不规则，整套背下来。","müde."],
+ ["haben","有",["habe","hast","hat","haben","habt","haben"],"haben 不规则：du hast、er hat，中间的 b 掉了。","Zeit."]
+];
+var PRON=["ich","du","er","wir","ihr","sie"];
+var PRON_ZH=["我","你","他","我们","你们","他们/您"];
+var TOTAL=24, sound=true, qs=[], idx=0, score=0, streak=0, wrongs=[], locked=false;
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function speak(text){
+  if(!sound||!("speechSynthesis" in window))return;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);u.lang="de-DE";u.rate=0.85;
+    var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf("de")===0;})[0];
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function build(){
+  // 先保证每个动词至少出现一次，再随机补满；人称尽量轮换
+  var order=shuffle(VERBS.map(function(_,i){return i;}));
+  qs=[];
+  for(var k=0;k<TOTAL;k++){
+    var vi=order[k%order.length];
+    var pi=Math.floor(Math.random()*6);
+    qs.push({vi:vi,pi:pi});
+  }
+  shuffle(qs);
+  idx=0;score=0;streak=0;wrongs=[];
+}
+function render(){
+  locked=false;
+  var q=qs[idx],v=VERBS[q.vi],answer=v[2][q.pi];
+  document.getElementById("prog").textContent="第 "+(idx+1)+" / "+TOTAL+" 站";
+  document.getElementById("score").textContent="⭐ "+score;
+  document.getElementById("streak").textContent=streak>=3?("🔥 连对 "+streak):"";
+  document.getElementById("fill").style.width=(idx/TOTAL*100)+"%";
+  document.getElementById("station").textContent="🚉 本站动词："+v[0]+"（"+v[1]+"）";
+  document.getElementById("sentence").innerHTML=cap(PRON[q.pi])+' <span class="blank">？</span> '+v[4];
+  document.getElementById("hint").textContent="「"+PRON_ZH[q.pi]+"」+ "+v[0]+"，选正确的变位形式";
+  document.getElementById("feedback").innerHTML="";
+  document.getElementById("next").classList.add("hidden");
+  // 干扰项：同动词的其他变位形式（去重）
+  var pool=v[2].filter(function(f,i){return f!==answer&&v[2].indexOf(f)===i;});
+  shuffle(pool);
+  var opts=shuffle([answer].concat(pool.slice(0,3)));
+  var box=document.getElementById("opts");box.innerHTML="";
+  opts.forEach(function(o){
+    var b=document.createElement("button");
+    b.className="opt";b.textContent=o;
+    b.onclick=function(){choose(b,o,answer,v,q);};
+    box.appendChild(b);
+  });
+}
+function choose(btn,picked,answer,v,q){
+  if(locked)return;locked=true;
+  var full=cap(PRON[q.pi])+" "+answer+" "+v[4];
+  var fb=document.getElementById("feedback");
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){
+    b.disabled=true;
+    if(b.textContent===answer)b.classList.add("right");
+    else if(b===btn)b.classList.add("wrong");
+  });
+  if(picked===answer){
+    streak++;score+=10+(streak>=3?5:0);
+    fb.innerHTML='<span class="ok">✅ 对了！</span> '+full+"<br>"+v[3];
+  }else{
+    streak=0;
+    wrongs.push({full:full,verb:v[0],rule:v[3]});
+    fb.innerHTML='<span class="no">❌ 正确答案是 '+answer+'。</span> '+full+"<br>"+v[3];
+  }
+  document.getElementById("score").textContent="⭐ "+score;
+  document.getElementById("streak").textContent=streak>=3?("🔥 连对 "+streak):"";
+  document.getElementById("fill").style.width=((idx+1)/TOTAL*100)+"%";
+  speak(full);
+  var nx=document.getElementById("next");
+  nx.textContent=idx===TOTAL-1?"到终点站 🏁":"下一站 →";
+  nx.classList.remove("hidden");
+}
+function finish(){
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+  var right=TOTAL-wrongs.length;
+  document.getElementById("endEmoji").textContent=right===TOTAL?"🏆":right>=18?"🎉":"🚂";
+  document.getElementById("endTitle").textContent="到站！答对 "+right+" / "+TOTAL;
+  document.getElementById("endText").textContent="得分 ⭐ "+score+(wrongs.length?"，下面是这趟的错题，点句子可以听发音：":"，全对，这讲的变位你拿下了！");
+  var r=document.getElementById("review");r.innerHTML="";
+  wrongs.forEach(function(w){
+    var d=document.createElement("div");
+    d.innerHTML="🔊 <b>"+w.full+"</b>（"+w.verb+"）— "+w.rule;
+    d.style.cursor="pointer";
+    d.onclick=function(){speak(w.full);};
+    r.appendChild(d);
+  });
+}
+function start(){
+  build();
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  render();
+}
+document.getElementById("next").onclick=function(){idx++;if(idx>=TOTAL)finish();else render();};
+document.getElementById("again").onclick=start;
+document.getElementById("restartBtn").onclick=start;
+document.getElementById("soundBtn").onclick=function(){
+  sound=!sound;
+  this.textContent=sound?"🔊 发音：开":"🔇 发音：关";
+  if(!sound&&"speechSynthesis" in window)speechSynthesis.cancel();
+};
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+start();
+</script>
+</body>
+</html>

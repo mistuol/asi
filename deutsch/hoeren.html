@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>听音大冒险 · 模块01第5讲 冠词与名词的性</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#bfe8f5 0,#e8f7ee 45%,#fdf3d8 100%);color:#263238;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:14px 16px 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;margin:0}
+.sub{font-size:12px;color:#546e7a;margin-top:2px}
+.pills{display:flex;gap:6px;font-size:14px;flex:none}
+.pill{background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.iconbtn{background:#fff;border:none;border-radius:999px;padding:6px 12px;font-size:15px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1);font-family:inherit}
+.map{display:flex;align-items:center;gap:0;margin:16px 4px 4px}
+.node{flex:none;width:52px;text-align:center}
+.node .dot{width:44px;height:44px;margin:0 auto;border-radius:50%;background:#fff;border:3px solid #cfd8dc;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#90a4ae}
+.node .lbl{font-size:11px;color:#546e7a;margin-top:3px}
+.node.on .dot{border-color:#ff8f00;background:#fff3e0;color:#e65100}
+.node.done .dot{border-color:#26a69a;background:#26a69a;color:#fff}
+.path{flex:1;border-top:4px dotted #a7c4b5;margin-bottom:18px}
+.bar{height:8px;background:rgba(255,255,255,.7);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:#ff8f00;width:0;transition:width .3s}
+.card{background:#fff;border-radius:22px;box-shadow:0 8px 28px rgba(38,50,56,.13);padding:26px 20px;text-align:center;margin:12px 0}
+.tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;background:#fff3e0;color:#e65100;margin-bottom:8px}
+.tag.sup{background:#e8f5e9;color:#2e7d32}
+.qtitle{font-size:16px;color:#455a64;margin:4px 0 6px}
+.bigword{font-size:46px;font-weight:800;letter-spacing:.5px;margin:8px 0 2px}
+.bigword.blur{filter:blur(14px);user-select:none}
+.meaning{font-size:17px;color:#607d8b;margin-top:4px}
+.bigspk{width:92px;height:92px;border-radius:50%;border:none;background:#ff8f00;color:#fff;font-size:42px;cursor:pointer;box-shadow:0 8px 22px rgba(255,143,0,.45);margin:12px auto 4px;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.bigspk:active{transform:scale(.94)}
+.spkhint{font-size:13px;color:#78909c}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.opts.col{grid-template-columns:1fr}
+button{font-family:inherit;cursor:pointer}
+.opt{border:none;border-radius:16px;padding:16px 6px;color:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.16);transition:transform .1s;position:relative}
+.opt small{display:block;font-size:12px;font-weight:400;opacity:.92;margin-top:2px}
+.opt:active{transform:scale(.96)}
+.opt.der{background:#42a5f5}.opt.die{background:#ec407a}.opt.das{background:#26a69a}
+.opt.plain{background:#fff;color:#263238;border:2px solid #cfd8dc;font-size:21px;font-weight:700;display:flex;align-items:center;gap:10px;padding:14px 16px;text-align:left}
+.opt.plain .grow{flex:1}
+.opt.plain small{color:#78909c;font-size:13px}
+.opt:disabled{opacity:.55;cursor:default}
+.opt.right{outline:4px solid #2e7d32;opacity:1}
+.opt.wrong{outline:4px solid #c62828;opacity:1}
+.spk{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#fff3e0;font-size:19px;display:flex;align-items:center;justify-content:center}
+.fb{border-radius:16px;padding:16px 18px;margin-top:14px;font-size:15px;line-height:1.65;display:none;text-align:left}
+.fb.ok{background:#e8f5e9;border:1px solid #a5d6a7}
+.fb.no{background:#fff3e0;border:1px solid #ffcc80}
+.fb .head{font-size:18px;font-weight:700}
+.next{margin-top:12px;width:100%;background:#263238;color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:700}
+.panel{background:#fff;border-radius:22px;box-shadow:0 8px 28px rgba(38,50,56,.13);padding:24px 22px;margin:12px 0;line-height:1.75;font-size:15px}
+.panel h2{margin:0 0 8px;font-size:23px}
+.lvbtn{width:100%;text-align:left;background:#f5fbf7;border:2px solid #c8e6c9;border-radius:16px;padding:14px 16px;margin-top:10px;font-size:16px;font-weight:700;color:#263238}
+.lvbtn small{display:block;font-weight:400;color:#607d8b;font-size:13px;margin-top:2px}
+.lvbtn.locked{opacity:.55}
+.start{width:100%;background:#ff8f00;color:#fff;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:800;margin-top:16px;box-shadow:0 6px 18px rgba(255,143,0,.4)}
+.ghost{width:100%;background:#eceff1;color:#37474f;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:700;margin-top:10px}
+.note{font-size:13px;color:#607d8b;background:#fff8e1;border:1px solid #ffe082;border-radius:12px;padding:10px 14px;margin-top:14px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(38,50,56,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.overlay .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:400px;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+.stat{background:#f5f8f7;border-radius:14px;padding:12px 4px}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:#78909c}
+.wrongitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #e0e0e0;font-size:15px;text-align:left}
+.wrongitem .grow{flex:1}
+.hidden{display:none!important}
+.foot{text-align:center;font-size:13px;color:#78909c;margin-top:6px}
+.stars{font-size:34px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>🎧 听音大冒险</h1><div class="sub">模块01 · 第5讲 冠词、名词的性与单复数</div></div>
+    <div class="pills">
+      <span class="pill" id="scorePill">⭐ 0</span>
+      <span class="pill" id="streakPill">🔥 0</span>
+      <button class="iconbtn" id="muteBtn" title="静音开关">🔊</button>
+      <button class="iconbtn hidden" id="pauseBtn" title="暂停">⏸</button>
+    </div>
+  </div>
+
+  <div class="map" id="map">
+    <div class="node" data-lv="1"><div class="dot">1</div><div class="lbl">听音辨性</div></div>
+    <div class="path"></div>
+    <div class="node" data-lv="2"><div class="dot">2</div><div class="lbl">听音选词</div></div>
+    <div class="path"></div>
+    <div class="node" data-lv="3"><div class="dot">3</div><div class="lbl">复数工坊</div></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+
+  <!-- 开始屏 -->
+  <div class="panel" id="startPanel">
+    <h2>出发！沿着小镇地图听德语 🏘️</h2>
+    <div>这一讲的核心：名词有三个性 <b style="color:#42a5f5">der</b>（阳）<b style="color:#ec407a">die</b>（阴）<b style="color:#26a69a">das</b>（中），复数统一用 <b>die</b>。这次先<b>听</b>再判断，耳朵记住的词性更牢。</div>
+    <button class="lvbtn" data-start="1">🏠 第1关 · 听音辨性<small>只听名词发音，猜 der / die / das（10 题）</small></button>
+    <button class="lvbtn" data-start="2">🌳 第2关 · 听音选词<small>听「冠词+名词」，选出正确意思（10 题）</small></button>
+    <button class="lvbtn" data-start="3">🏭 第3关 · 复数工坊<small>听单数，选出正确复数形式（10 题）</small></button>
+    <button class="start" id="startAll">▶ 一口气玩三关（30 题）</button>
+    <div class="note">🔊 发音用设备自带德语朗读，若没声音请检查设备音量/语音包。没有德语语音包也能玩：单词会照常显示，只是朗读可能不标准或静默。每题都能点喇叭重听，电脑上可按键盘 1 / 2 / 3 选择。</div>
+  </div>
+
+  <!-- 游戏区 -->
+  <div id="gameArea" class="hidden">
+    <div class="card">
+      <span class="tag" id="srcTag">本讲例词</span>
+      <div class="qtitle" id="qTitle"></div>
+      <button class="bigspk" id="bigSpk" title="听发音">🔊</button>
+      <div class="spkhint">点喇叭重听</div>
+      <div class="bigword" id="bigWord"></div>
+      <div class="meaning" id="meaning"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+
+  <!-- 结算 -->
+  <div class="panel hidden" id="resultPanel"></div>
+</div>
+
+<!-- 暂停 / 关卡过渡 -->
+<div class="overlay" id="overlay"><div class="box" id="overlayBox"></div></div>
+
+<script>
+"use strict";
+/* 词库：[名词, 冠词, 复数, 中文, 1=本讲例词/0=补充词, 词性规律, 复数变法] */
+const WORDS=[
+["Tag","der","Tage","天；日子",1,"单音节名词多为阳性（约67%）","+e"],
+["Sprache","die","Sprachen","语言",1,"-e 结尾约90%是阴性","+n"],
+["Jahr","das","Jahre","年",1,"单音节剩下的多为中性，das Jahr 单独记","+e"],
+["Morgen","der","Morgen","早晨",1,"der Morgen，-en 结尾阳性词","不变"],
+["Zug","der","Züge","火车",1,"单音节多阳性","变音+e"],
+["Hafen","der","Häfen","港口",1,"der Hafen","只变音"],
+["Frage","die","Fragen","问题",1,"-e 结尾多阴性","+n"],
+["Antwort","die","Antworten","回答",1,"die Antwort，阴性记牢","+en"],
+["Stadt","die","Städte","城市",1,"die Stadt 阴性（单音节例外）","变音+e"],
+["Haus","das","Häuser","房子",1,"das Haus 中性","变音+er"],
+["Land","das","Länder","国家；土地",1,"das Land 中性","变音+er"],
+["Bild","das","Bilder","图片",1,"das Bild 中性","+er"],
+["Auto","das","Autos","汽车",1,"das Auto 外来词","+s"],
+["Mann","der","Männer","男人",0,"男性人物多阳性","变音+er"],
+["Hund","der","Hunde","狗",0,"单音节多阳性","+e"],
+["Tisch","der","Tische","桌子",0,"单音节多阳性","+e"],
+["Stuhl","der","Stühle","椅子",0,"单音节多阳性","变音+e"],
+["Lehrer","der","Lehrer","男教师",0,"-er 结尾男性职业多阳性","不变"],
+["Vater","der","Väter","父亲",0,"男性亲属为阳性","只变音"],
+["Apfel","der","Äpfel","苹果",0,"der Apfel","只变音"],
+["Baum","der","Bäume","树",0,"单音节多阳性","变音+e"],
+["Frau","die","Frauen","女人；女士",0,"女性人物多阴性","+en"],
+["Schule","die","Schulen","学校",0,"-e 结尾多阴性","+n"],
+["Tür","die","Türen","门",0,"die Tür 阴性记牢","+en"],
+["Blume","die","Blumen","花",0,"-e 结尾多阴性","+n"],
+["Zeitung","die","Zeitungen","报纸",0,"-ung 结尾几乎都是阴性","+en"],
+["Freundin","die","Freundinnen","女性朋友",0,"-in 结尾女性名词是阴性","+nen"],
+["Mutter","die","Mütter","母亲",0,"女性亲属为阴性","只变音"],
+["Hand","die","Hände","手",0,"die Hand 阴性（单音节例外）","变音+e"],
+["Kind","das","Kinder","孩子",0,"das Kind 中性","+er"],
+["Buch","das","Bücher","书",0,"das Buch 中性","变音+er"],
+["Fenster","das","Fenster","窗户",0,"das Fenster 中性","不变"],
+["Mädchen","das","Mädchen","女孩",0,"-chen 结尾一律中性，哪怕指女孩","不变"],
+["Zimmer","das","Zimmer","房间",0,"das Zimmer 中性","不变"],
+["Brot","das","Brote","面包",0,"das Brot 中性","+e"],
+["Ei","das","Eier","鸡蛋",0,"das Ei 中性","+er"],
+["Geschenk","das","Geschenke","礼物",0,"Ge- 开头约90%是中性","+e"],
+["Bruder","der","Brüder","兄弟",0,"男性亲属为阳性","只变音"],
+["Schwester","die","Schwestern","姐妹",0,"女性亲属为阴性","+n"],
+["Sohn","der","Söhne","儿子",0,"男性亲属为阳性","变音+e"],
+["Tochter","die","Töchter","女儿",0,"女性亲属为阴性","只变音"],
+["Baby","das","Babys","婴儿",0,"das Baby 外来词","+s"],
+["Familie","die","Familien","家庭",0,"-e 结尾多阴性","+n"],
+["Banane","die","Bananen","香蕉",0,"-e 结尾多阴性","+n"],
+["Tomate","die","Tomaten","番茄",0,"-e 结尾多阴性","+n"],
+["Kartoffel","die","Kartoffeln","土豆",0,"die Kartoffel，阴性记牢","+n"],
+["Kuchen","der","Kuchen","蛋糕",0,"-en 结尾阳性词","不变"],
+["Saft","der","Säfte","果汁",0,"单音节多阳性","变音+e"],
+["Suppe","die","Suppen","汤",0,"-e 结尾多阴性","+n"],
+["Brötchen","das","Brötchen","小面包",0,"-chen 结尾一律中性","不变"],
+["Schüler","der","Schüler","男学生",0,"-er 结尾男性名词多阳性","不变"],
+["Schülerin","die","Schülerinnen","女学生",0,"-in 结尾女性名词是阴性","+nen"],
+["Klasse","die","Klassen","班级",0,"-e 结尾多阴性","+n"],
+["Heft","das","Hefte","练习本",0,"das Heft 中性","+e"],
+["Stift","der","Stifte","笔",0,"单音节多阳性","+e"],
+["Tasche","die","Taschen","包",0,"-e 结尾多阴性","+n"],
+["Wort","das","Wörter","单词",0,"das Wort 中性","变音+er"],
+["Übung","die","Übungen","练习",0,"-ung 结尾几乎都是阴性","+en"],
+["Prüfung","die","Prüfungen","考试",0,"-ung 结尾几乎都是阴性","+en"],
+["Bus","der","Busse","公共汽车",0,"单音节多阳性","+e（s 双写）"],
+["Fahrrad","das","Fahrräder","自行车",0,"das Fahrrad 中性","变音+er"],
+["Flugzeug","das","Flugzeuge","飞机",0,"das Flugzeug 中性","+e"],
+["Straße","die","Straßen","街道",0,"-e 结尾多阴性","+n"],
+["Brücke","die","Brücken","桥",0,"-e 结尾多阴性","+n"],
+["Bahnhof","der","Bahnhöfe","火车站",0,"der Bahnhof","变音+e"],
+["Schiff","das","Schiffe","船",0,"das Schiff 中性","+e"],
+["Ticket","das","Tickets","票",0,"das Ticket 外来词","+s"],
+["Reise","die","Reisen","旅行",0,"-e 结尾多阴性","+n"],
+["Kopf","der","Köpfe","头",0,"单音节多阳性","变音+e"],
+["Auge","das","Augen","眼睛",0,"-e 结尾却中性的例外，das Auge","+n"],
+["Ohr","das","Ohren","耳朵",0,"das Ohr 中性","+en"],
+["Nase","die","Nasen","鼻子",0,"-e 结尾多阴性","+n"],
+["Zahn","der","Zähne","牙齿",0,"单音节多阳性","变音+e"],
+["Bein","das","Beine","腿",0,"das Bein 中性","+e"],
+["Fuß","der","Füße","脚",0,"单音节多阳性","变音+e"],
+["Herz","das","Herzen","心脏",0,"das Herz 中性，特殊词","+en"],
+["Sonne","die","Sonnen","太阳",0,"-e 结尾多阴性","+n"],
+["Mond","der","Monde","月亮",0,"单音节多阳性","+e"],
+["Fluss","der","Flüsse","河流",0,"单音节多阳性","变音+e"],
+["Berg","der","Berge","山",0,"单音节多阳性","+e"],
+["Wald","der","Wälder","森林",0,"单音节多阳性","变音+er"],
+["Garten","der","Gärten","花园",0,"der Garten","只变音"],
+["Tier","das","Tiere","动物",0,"das Tier 中性","+e"],
+["Katze","die","Katzen","猫",0,"-e 结尾多阴性","+n"],
+["Vogel","der","Vögel","鸟",0,"der Vogel","只变音"],
+["Küche","die","Küchen","厨房",0,"-e 结尾多阴性","+n"],
+["Bett","das","Betten","床",0,"das Bett 中性","+en"],
+["Handy","das","Handys","手机",0,"das Handy 外来词","+s"],
+["Wohnung","die","Wohnungen","公寓",0,"-ung 结尾几乎都是阴性","+en"],
+["Name","der","Namen","名字",0,"-e 结尾却阳性的例外，der Name","+n"],
+["Herr","der","Herren","先生",0,"男性称呼为阳性","+en"],
+["Woche","die","Wochen","周",0,"-e 结尾多阴性","+n"],
+["Gebäude","das","Gebäude","建筑物",0,"Ge- 开头约90%是中性","不变"],
+["Krankheit","die","Krankheiten","疾病",0,"-heit 结尾是阴性","+en"]
+].map(w=>({n:w[0],a:w[1],p:w[2],m:w[3],src:w[4]?"本讲例词":"补充词",rule:w[5],pr:w[6]}));
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LVNAME={1:"第1关 · 听音辨性",2:"第2关 · 听音选词",3:"第3关 · 复数工坊"};
+
+/* ---------- 发音：speechSynthesis，任何失败都静默降级 ---------- */
+let muted=false, deVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices()||[];deVoice=vs.find(v=>/^de[-_]/i.test(v.lang))||vs.find(v=>/deutsch|german/i.test(v.name))||null}catch(e){deVoice=null}}
+try{if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
+function speak(text){
+  if(muted||!text)return;
+  try{
+    if(!("speechSynthesis" in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="de-DE";u.rate=0.85;u.pitch=1;
+    if(deVoice)u.voice=deVoice;
+    u.onerror=()=>{};
+    speechSynthesis.speak(u);
+  }catch(e){/* 无语音包/被拦截时静默，不影响游玩 */}
+}
+function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+$("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"🔇":"🔊";if(muted)stopSpeak()};
+
+/* ---------- 进度解锁（localStorage 不可用时忽略） ---------- */
+let unlocked=1;
+try{unlocked=Math.min(3,Math.max(1,parseInt(localStorage.getItem("hoer-unlocked")||"1",10)||1))}catch(e){}
+function saveUnlocked(){try{localStorage.setItem("hoer-unlocked",String(unlocked))}catch(e){}}
+function paintMap(cur,doneUpTo){
+  document.querySelectorAll(".node").forEach(nd=>{
+    const lv=+nd.dataset.lv;
+    nd.classList.toggle("on",lv===cur);
+    nd.classList.toggle("done",lv<=(doneUpTo||0));
+  });
+  document.querySelectorAll("[data-start]").forEach(b=>{
+    const lv=+b.dataset.start;
+    b.classList.toggle("locked",lv>unlocked);
+    b.querySelector("small").textContent=b.querySelector("small").textContent.replace(/（🔒 过上一关解锁）$/,"")+(lv>unlocked?"（🔒 过上一关解锁）":"");
+  });
+}
+
+/* ---------- 出题 ---------- */
+function umlaut(w){ /* 只变最后一个可变元音，生成干扰项用 */
+  const pairs=[["au","äu"],["a","ä"],["o","ö"],["u","ü"],["A","Ä"],["O","Ö"],["U","Ü"]];
+  for(const [a,b] of pairs){const i=w.lastIndexOf(a);if(i>=0)return w.slice(0,i)+b+w.slice(i+a.length)}
+  return w;
+}
+function pluralDistractors(w){
+  const cands=[w.n+"e",w.n+"en",w.n+"s",w.n,umlaut(w.n)+"e",umlaut(w.n)+"er",w.n+"er",w.n+"n",umlaut(w.n)];
+  const seen=new Set([w.p]);const out=[];
+  for(const c of shuffle(cands)){if(!seen.has(c)){seen.add(c);out.push(c);if(out.length===2)break}}
+  return out;
+}
+function buildQueue(levels){
+  const pool=shuffle(WORDS);let idx=0;const q=[];
+  for(const lv of levels){
+    for(let i=0;i<10;i++){
+      const w=pool[idx++%pool.length];
+      let options,answer;
+      if(lv===1){options=["der","die","das"].map(a=>({label:a,sub:{der:"阳性",die:"阴性",das:"中性"}[a],cls:a,say:a+" "+w.n}));answer=["der","die","das"].indexOf(w.a)}
+      else if(lv===2){
+        const same=shuffle(WORDS.filter(x=>x!==w&&x.a===w.a)).slice(0,2);
+        const ds=same.length===2?same:shuffle(WORDS.filter(x=>x!==w)).slice(0,2);
+        const all=shuffle([w,...ds]);
+        options=all.map(x=>({label:x.m,sub:"点喇叭听这个词",say:x.a+" "+x.n,word:x}));
+        answer=all.indexOf(w);
+      }else{
+        const all=shuffle([w.p,...pluralDistractors(w)]);
+        options=all.map(p=>({label:"die "+p,sub:"",say:"die "+p}));
+        answer=all.indexOf(w.p);
+      }
+      q.push({lv,w,options,answer});
+    }
+  }
+  return q;
+}
+
+/* ---------- 游戏状态 ---------- */
+let queue=[],qi=0,score=0,streak=0,bestStreak=0,correct=0,wrongs=[],answered=false,playing=false,modeLevels=[1,2,3];
+function updatePills(){$("scorePill").textContent="⭐ "+score;$("streakPill").textContent="🔥 "+streak}
+function startGame(levels){
+  modeLevels=levels;queue=buildQueue(levels);qi=0;score=0;streak=0;bestStreak=0;correct=0;wrongs=[];playing=true;
+  $("startPanel").classList.add("hidden");$("resultPanel").classList.add("hidden");
+  $("gameArea").classList.remove("hidden");$("pauseBtn").classList.remove("hidden");
+  updatePills();showQuestion(true);
+}
+function showQuestion(first){
+  const cur=queue[qi];answered=false;
+  const prevLv=qi>0?queue[qi-1].lv:null;
+  if(!first&&cur.lv!==prevLv){showLevelGate(cur.lv,()=>renderQuestion());return}
+  renderQuestion();
+}
+function showLevelGate(lv,cb){
+  stopSpeak();
+  $("overlayBox").innerHTML=`<div style="font-size:40px">${lv===2?"🌳":"🏭"}</div><h2 style="margin:6px 0">${LVNAME[lv]}</h2>
+    <p style="color:#546e7a;line-height:1.7">${lv===2?"听「冠词+名词」，选出正确意思。干扰项多是同性的词，仔细听名词本身。":"听单数形式，选正确复数。记住：复数冠词一律 die，变的是词尾。"}</p>
+    <button class="start" id="gateGo">继续出发 ▶</button>`;
+  $("overlay").style.display="flex";
+  $("gateGo").onclick=()=>{$("overlay").style.display="none";cb()};
+}
+function renderQuestion(){
+  const {lv,w,options}=queue[qi];
+  paintMap(lv,lv-1);
+  $("prog").style.width=(qi/queue.length*100)+"%";
+  $("srcTag").textContent=w.src;$("srcTag").className="tag"+(w.src==="补充词"?" sup":"");
+  $("fb").style.display="none";$("fb").innerHTML="";
+  const bw=$("bigWord"),mn=$("meaning");
+  if(lv===1){
+    $("qTitle").textContent="👂 听一听，这个名词是 der、die 还是 das？";
+    bw.textContent=w.n;bw.classList.add("blur");mn.textContent="（先听发音，答完揭晓）";
+  }else if(lv===2){
+    $("qTitle").textContent="👂 听「冠词 + 名词」，它是什么意思？";
+    bw.textContent="？";bw.classList.remove("blur");mn.textContent="（点选项旁的喇叭可对比听）";
+  }else{
+    $("qTitle").textContent="👂 听单数，选出正确的复数形式";
+    bw.textContent=w.a+" "+w.n;bw.classList.remove("blur");mn.textContent=w.m+" · 复数冠词一律 die";
+  }
+  $("bigSpk").onclick=()=>speak(lv===1?w.n:w.a+" "+w.n);
+  const box=$("opts");box.innerHTML="";box.className="opts"+(lv===1?"":" col");
+  options.forEach((op,i)=>{
+    const b=document.createElement("button");
+    if(lv===1){
+      b.className="opt "+op.cls;b.innerHTML=`${op.label}<small>${op.sub} · 按 ${i+1}</small>`;
+      b.onclick=()=>answer(i);
+    }else{
+      b.className="opt plain";
+      b.innerHTML=`<span class="grow">${op.label}${op.sub?`<small style="display:block">${op.sub}</small>`:""}</span>`;
+      const s=document.createElement("span");s.className="spk";s.textContent="🔊";s.title="听这个选项";
+      s.onclick=ev=>{ev.stopPropagation();speak(op.say)};
+      b.appendChild(s);
+      b.onclick=()=>answer(i);
+    }
+    box.appendChild(b);
+  });
+  $("foot").textContent=`${LVNAME[lv]} · 第 ${qi+1} / ${queue.length} 题`;
+  /* 自动朗读：已在用户点击开始之后，符合浏览器自动播放限制 */
+  setTimeout(()=>speak(lv===1?w.n:w.a+" "+w.n),250);
+}
+function answer(i){
+  if(answered||!playing)return;answered=true;
+  const {lv,w,options,answer:ans}=queue[qi];
+  const ok=i===ans;
+  const btns=[...$("opts").children];
+  btns.forEach((b,j)=>{b.disabled=true;if(j===ans)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  const bw=$("bigWord"),mn=$("meaning");
+  bw.classList.remove("blur");
+  if(lv===3){bw.textContent="die "+w.p;mn.textContent=w.a+" "+w.n+"（"+w.m+"）→ die "+w.p}
+  else{bw.textContent=w.a+" "+w.n;mn.textContent=w.m+" · 复数 die "+w.p}
+  if(ok){correct++;streak++;bestStreak=Math.max(bestStreak,streak);score+=10+Math.min(streak-1,5)*2}
+  else{streak=0;wrongs.push(w)}
+  updatePills();
+  const explain=lv===3
+    ?`复数变法：<b>${w.pr}</b>，${w.n} → ${w.p}，冠词统一 die。`
+    :`规律：${w.rule}。连冠词一起记：<b>${w.a} ${w.n}</b>，复数 die ${w.p}（${w.pr}）。`;
+  const fb=$("fb");fb.className="fb "+(ok?"ok":"no");fb.style.display="block";
+  fb.innerHTML=`<div class="head">${ok?"✅ 答对了！+⭐":"❌ 差一点"} ${lv===3?"die "+w.p:w.a+" "+w.n} <button class="spk" id="fbSpk" title="再听一遍">🔊</button></div>
+    <div>${explain}</div>
+    <button class="next" id="nextBtn">${qi+1<queue.length?"下一题 ▶":"看结算 🏁"}</button>`;
+  $("fbSpk").onclick=()=>speak(lv===3?"die "+w.p:w.a+" "+w.n);
+  $("nextBtn").onclick=next;
+  speak(lv===3?"die "+w.p:w.a+" "+w.n);
+}
+function next(){
+  qi++;
+  if(qi>=queue.length)return finish();
+  showQuestion(false);
+}
+function finish(){
+  playing=false;stopSpeak();
+  const lastLv=modeLevels[modeLevels.length-1];
+  if(lastLv>=unlocked&&unlocked<3){unlocked=Math.min(3,lastLv+1);saveUnlocked()}
+  paintMap(0,lastLv);$("prog").style.width="100%";
+  $("gameArea").classList.add("hidden");$("pauseBtn").classList.add("hidden");
+  const acc=Math.round(correct/queue.length*100);
+  const stars=acc>=90?"⭐⭐⭐":acc>=70?"⭐⭐☆":acc>=50?"⭐☆☆":"☆☆☆";
+  const wrongHtml=wrongs.length
+    ?`<h3 style="margin:14px 0 4px">📒 错词复习（点喇叭重听）</h3>`+wrongs.map((w,i)=>
+      `<div class="wrongitem"><span class="grow"><b>${w.a} ${w.n}</b> ${w.m} · 复数 die ${w.p}<br><small style="color:#78909c">${w.rule}；复数 ${w.pr}</small></span><button class="spk" data-wrong="${i}">🔊</button></div>`).join("")
+    :`<p>🎉 全对！这一讲的词性你已经听得很准了。</p>`;
+  const rp=$("resultPanel");rp.classList.remove("hidden");
+  rp.innerHTML=`<h2>🏁 到达终点！</h2><div class="stars">${stars}</div>
+    <div class="stats">
+      <div class="stat"><b>${score}</b><span>⭐ 分数</span></div>
+      <div class="stat"><b>${acc}%</b><span>正确率 ${correct}/${queue.length}</span></div>
+      <div class="stat"><b>${bestStreak}</b><span>🔥 最高连对</span></div>
+    </div>${wrongHtml}
+    <button class="start" id="againBtn">🔁 再来一局</button>
+    <button class="ghost" id="homeBtn">🗺️ 回地图选关</button>`;
+  rp.querySelectorAll("[data-wrong]").forEach(b=>b.onclick=()=>{const w=wrongs[+b.dataset.wrong];speak(w.a+" "+w.n)});
+  $("againBtn").onclick=()=>startGame(modeLevels);
+  $("homeBtn").onclick=()=>{rp.classList.add("hidden");$("startPanel").classList.remove("hidden");paintMap(0,0);$("prog").style.width="0"};
+}
+
+/* ---------- 暂停 / 键盘 / 入口 ---------- */
+$("pauseBtn").onclick=()=>{
+  if(!playing)return;stopSpeak();
+  $("overlayBox").innerHTML=`<div style="font-size:40px">⏸</div><h2 style="margin:6px 0">休息一下</h2>
+    <p style="color:#546e7a">已答 ${qi} / ${queue.length} 题，⭐ ${score}</p>
+    <button class="start" id="resumeBtn">▶ 继续</button>
+    <button class="ghost" id="quitBtn">🗺️ 回地图</button>`;
+  $("overlay").style.display="flex";
+  $("resumeBtn").onclick=()=>{$("overlay").style.display="none"};
+  $("quitBtn").onclick=()=>{playing=false;$("overlay").style.display="none";$("gameArea").classList.add("hidden");$("pauseBtn").classList.add("hidden");$("startPanel").classList.remove("hidden");paintMap(0,0);$("prog").style.width="0"};
+};
+document.addEventListener("keydown",e=>{
+  if($("overlay").style.display==="flex")return;
+  if(!playing)return;
+  if(["1","2","3"].includes(e.key)&&!answered)answer(+e.key-1);
+  else if((e.key==="Enter"||e.key===" ")&&answered){e.preventDefault();next()}
+});
+document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>{
+  const lv=+b.dataset.start;
+  if(lv>unlocked){ /* 未解锁也可直接选关练习，不拦人 */
+    unlocked=lv;saveUnlocked();
+  }
+  startGame([lv]);
+});
+$("startAll").onclick=()=>startGame([1,2,3]);
+paintMap(0,0);updatePills();
+window.__game={WORDS,startGame,get state(){return{qi,score,correct,playing,queue:queue.length,lv:queue[qi]?queue[qi].lv:null,answer:queue[qi]?queue[qi].answer:null}}};
+</script>
+</body>
+</html>
